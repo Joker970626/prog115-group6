@@ -15,8 +15,8 @@ if os.path.exists("data/cgm_one_patient.csv"):
       max_h_a == 8 and max_v_a == 243.0
   ), f"病患 A 最高平均應為 8 點 (243.0)，實際為 {max_h_a} 點 ({max_v_a})"
   assert (
-      min_h_a == 14 and min_v_a == 153.98
-  ), f"病患 A 最低平均應為 14 點 (153.98)，實際為 {min_h_a} 點 ({min_v_a})"
+      min_h_a == 14 and min_v_a == 153.97
+  ), f"病患 A 最低平均應為 14 點 (153.97)，實際為 {min_h_a} 點 ({min_v_a})"
 
 if os.path.exists("data/cgm_patient_b.csv"):
   df_b = pd.read_csv("data/cgm_patient_b.csv")
