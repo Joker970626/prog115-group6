@@ -95,3 +95,4 @@ assert res_h3.loc[6, "有效筆數"] == 0 and pd.isna(
 assert max_h3 == 5 and min_h3 == 5, "H3 單一有效組最高/最低判斷錯誤"
 
 print("全部檢查通過")
+
