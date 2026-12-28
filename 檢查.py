@@ -1,11 +1,3 @@
-"""檢查.py — 一定要成立的事，寫成會自己執行的檢查（W12、W15）
-
-執行：python 檢查.py（Colab 裡寫 !python 檢查.py）
-全部成立 → 印出「全部檢查通過」；有一條不成立 → 停在那一行，印出 AssertionError 和說明。
-
-規則：每抓到一次 AI 的錯，就在最下面加一行 assert，並寫進 AI錯誤紀錄.md。
-不要只在提示詞加一句「下次不要…」——AI 換一次對話可能又忘了，assert 每次執行都在。
-"""
 import os
 import numpy as np
 import pandas as pd
