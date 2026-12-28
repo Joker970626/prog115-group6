@@ -1,4 +1,3 @@
-"處理函式.py — 第6組的處理函式（報告要寫出這個檔名）
 import numpy as np
 import pandas as pd
 
