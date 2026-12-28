@@ -32,13 +32,13 @@ if os.path.exists("data/cgm_patient_b.csv"):
 
 # --- H1（邊界測試）：05:00/05:59 (夜間) vs 06:00/06:59 (早上) ---
 H1 = pd.DataFrame({
-    "時間": [
+    "時間": (
         "2021-07-30 05:00",
         "2021-07-30 05:59",
         "2021-07-30 06:00",
         "2021-07-30 06:59",
-    ],
-    "血糖":,
+    ),
+    "血糖": (100, 120, 200, 220),
 })
 res_h1, max_h1, max_v1, min_h1, min_v1 = hourly_glucose_summary(H1, "時間", "血糖")
 res_h1 = res_h1.set_index("Hour")
@@ -54,13 +54,13 @@ assert max_h1 == 6 and min_h1 == 5, "H1 最高/最低時段判斷錯誤"
 
 # --- H2（缺值測試）：5 時含一筆 None，分母應為 1 而非 2 ---
 H2 = pd.DataFrame({
-    "時間": [
+    "時間": (
         "2021-07-30 05:00",
         "2021-07-30 05:15",
         "2021-07-30 06:00",
         "2021-07-30 06:15",
-    ],
-    "血糖": [100, None, 200, 220],
+    ),
+    "血糖": (100, None, 200, 220),
 })
 res_h2, max_h2, max_v2, min_h2, min_v2 = hourly_glucose_summary(H2, "時間", "血糖")
 res_h2 = res_h2.set_index("Hour")
@@ -75,13 +75,13 @@ assert max_h2 == 6 and min_h2 == 5, "H2 最高/最低時段判斷錯誤"
 
 # --- H3（空組測試）：6 時全為 None，應顯示無資料且不影響比較 ---
 H3 = pd.DataFrame({
-    "時間": [
+    "時間": (
         "2021-07-30 05:00",
         "2021-07-30 05:15",
         "2021-07-30 06:00",
         "2021-07-30 06:15",
-    ],
-    "血糖": [100, 120, None, None],
+    ),
+    "血糖": (100, 120, None, None),
 })
 res_h3, max_h3, max_v3, min_h3, min_v3 = hourly_glucose_summary(H3, "時間", "血糖")
 res_h3 = res_h3.set_index("Hour")
@@ -95,4 +95,3 @@ assert res_h3.loc[6, "有效筆數"] == 0 and pd.isna(
 assert max_h3 == 5 and min_h3 == 5, "H3 單一有效組最高/最低判斷錯誤"
 
 print("全部檢查通過")
-
