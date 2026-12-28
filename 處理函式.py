@@ -2,16 +2,18 @@
 import numpy as np
 import pandas as pd
 
+
 def assign_period(hour):
   """將 24 小時制（0-23）分類為四大時段（依第 6 組定義）"""
-  if hour in:
+  if hour in (22, 23, 0, 1, 2, 3, 4, 5):
     return '夜間'
-  elif hour in:
+  elif hour in (6, 7, 8, 9, 10, 11):
     return '早上'
-  elif hour in:
+  elif hour in (12, 13, 14, 15, 16, 17):
     return '下午'
   else:
     return '晚上'
+
 
 def hourly_glucose_summary(df, time_col=None, glucose_col=None):
   """
@@ -26,13 +28,13 @@ def hourly_glucose_summary(df, time_col=None, glucose_col=None):
     time_col = [
         col
         for col in data.columns
-        if any(kw in col.lower() for kw in ['time', 'date', '時間', '日期'])
+        if any(kw in col.lower() for kw in ('time', 'date', '時間', '日期'))
     ][0]
   if glucose_col is None:
     glucose_col = [
         col
         for col in data.columns
-        if any(kw in col.lower() for kw in ['glucose', 'value', '血糖', '數值'])
+        if any(kw in col.lower() for kw in ('glucose', 'value', '血糖', '數值'))
     ][0]
 
   data['DateTime'] = pd.to_datetime(data[time_col])
@@ -60,4 +62,3 @@ def hourly_glucose_summary(df, time_col=None, glucose_col=None):
       int(min_r['Hour']),
       round(float(min_r['平均血糖']), 2),
   )
-
