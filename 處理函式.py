@@ -1,50 +1,68 @@
-"""處理函式.py — 第6組的處理函式（報告要寫出這個檔名）
+"處理函式.py — 第6組的處理函式（報告要寫出這個檔名）
+import numpy as np
+import pandas as pd
 
-先放一個範例：TIR（目標範圍內的比例）。換成你們題目需要的函式。
-"""
-COL = "血糖"
-def hourly_avg(frame):
-    """計算一天 24 小時各小時的平均血糖。
 
-    回傳各小時的平均血糖。
-    frame 是 None 或空的，回傳 None。
+def assign_period(hour):
+  """將 24 小時制（0-23）分類為四大時段（依第 6 組定義）"""
+  if hour in:
+    return '夜間'
+  elif hour in:
+    return '早上'
+  elif hour in:
+    return '下午'
+  else:
+    return '晚上'
+
+
+def hourly_glucose_summary(df, time_col=None, glucose_col=None):
+  """
+    計算各小時的有效筆數與平均血糖，並找出最高與最低時段。
+    回傳: (各小時統計表, 最高小時, 最高平均血糖, 最低小時, 最低平均血糖)
     """
-    if frame is None or len(frame) == 0:
-        return None
+  data = df.copy()
+  if len(data) == 0:
+    return pd.DataFrame(), None, None, None, None
 
-    # 依照時間取出小時
-    hourly = frame.groupby(frame["時間"].dt.hour)[COL].mean()
+  # 自動偵測時間與血糖欄位（若未指定）
+  if time_col is None:
+    time_col = [
+        col
+        for col in data.columns
+        if any(kw in col.lower() for kw in ['time', 'date', '時間', '日期'])
+    ][0]
+  if glucose_col is None:
+    glucose_col = [
+        col
+        for col in data.columns
+        if any(kw in col.lower() for kw in ['glucose', 'value', '血糖', '數值'])
+    ][0]
 
-    return hourly.round(1)
+  # 轉換時間並取出小時，確保血糖為數值型態
+  data['DateTime'] = pd.to_datetime(data[time_col])
+  data['Hour'] = data['DateTime'].dt.hour
+  data['時段'] = data['Hour'].apply(assign_period)
+  data[glucose_col] = pd.to_numeric(data[glucose_col], errors='coerce')
 
+  # 依小時分組計算有效筆數與平均血糖（count 與 mean 會自動排除 NaN 缺值）
+  hourly = (
+      data.groupby('Hour')[glucose_col]
+      .agg(有效筆數='count', 平均血糖='mean')
+      .reset_index()
+  )
 
-def highest_hour(frame):
-    """找出平均血糖最高的小時。"""
-    result = hourly_avg(frame)
+  # 篩選有有效資料的時段來找最高與最低
+  valid_hourly = hourly[hourly['有效筆數'] > 0].dropna(subset=['平均血糖'])
+  if valid_hourly.empty:
+    return hourly, None, None, None, None
 
-    if result is None or result.empty:
-        return None
+  max_r = valid_hourly.loc[valid_hourly['平均血糖'].idxmax()]
+  min_r = valid_hourly.loc[valid_hourly['平均血糖'].idxmin()]
 
-    hour = result.idxmax()
-    return hour, result.max()
-
-
-def lowest_hour(frame):
-    """找出平均血糖最低的小時。"""
-    result = hourly_avg(frame)
-
-    if result is None or result.empty:
-        return None
-
-    hour = result.idxmin()
-    return hour, result.min()
-
-def tir(frame, low=70, high=180):
-    """回傳血糖在 low–high（含兩端）之間的百分比，取到小數第一位。
-
-    frame 是 None 或空的，回傳 None（不要讓程式除以 0 而中斷）。
-    """
-    if frame is None or len(frame) == 0:
-        return None
-    g = frame[COL]
-    return round(g.between(low, high).mean() * 100, 1)
+  return (
+      hourly,
+      int(max_r['Hour']),
+      round(float(max_r['平均血糖']), 2),
+      int(min_r['Hour']),
+      round(float(min_r['平均血糖']), 2),
+  )
